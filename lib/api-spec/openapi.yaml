@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: public
+    description: Public site content and submissions
+  - name: admin
+    description: Admin portal operations
 paths:
   /healthz:
     get:
@@ -24,6 +28,215 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /site:
+    get:
+      operationId: getPublicSite
+      tags: [public]
+      summary: Get public site configuration
+      responses:
+        "200":
+          description: Public site configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicSite"
+  /services:
+    get:
+      operationId: listServices
+      tags: [public]
+      summary: List active services
+      responses:
+        "200":
+          description: Active services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Service"
+  /gallery:
+    get:
+      operationId: listGallery
+      tags: [public]
+      summary: List published gallery projects
+      responses:
+        "200":
+          description: Published gallery projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GalleryItem"
+  /faqs:
+    get:
+      operationId: listFaqs
+      tags: [public]
+      summary: List published FAQs
+      responses:
+        "200":
+          description: Published FAQs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Faq"
+  /testimonials:
+    get:
+      operationId: listTestimonials
+      tags: [public]
+      summary: List approved testimonials
+      responses:
+        "200":
+          description: Approved testimonials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Testimonial"
+    post:
+      operationId: submitTestimonial
+      tags: [public]
+      summary: Submit a testimonial for review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestimonialInput"
+      responses:
+        "201":
+          description: Testimonial submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmissionResult"
+  /contact-messages:
+    post:
+      operationId: createContactMessage
+      tags: [public]
+      summary: Submit a contact message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactMessageInput"
+      responses:
+        "201":
+          description: Contact message submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmissionResult"
+  /quote-requests:
+    post:
+      operationId: createQuoteRequest
+      tags: [public]
+      summary: Submit a quote request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteRequestInput"
+      responses:
+        "201":
+          description: Quote request submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmissionResult"
+  /admin/dashboard:
+    get:
+      operationId: getAdminDashboard
+      tags: [admin]
+      summary: Get admin dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+  /admin/quotes:
+    get:
+      operationId: listAdminQuotes
+      tags: [admin]
+      summary: List quote requests for admin
+      responses:
+        "200":
+          description: Quote requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuoteRequest"
+  /admin/quotes/{id}:
+    patch:
+      operationId: updateAdminQuote
+      tags: [admin]
+      summary: Update a quote request status or notes
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminRecordUpdate"
+      responses:
+        "200":
+          description: Updated quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuoteRequest"
+  /admin/testimonials:
+    get:
+      operationId: listAdminTestimonials
+      tags: [admin]
+      summary: List all testimonials for moderation
+      responses:
+        "200":
+          description: Testimonials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Testimonial"
+  /admin/testimonials/{id}:
+    patch:
+      operationId: moderateTestimonial
+      tags: [admin]
+      summary: Approve or reject testimonial
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModerationUpdate"
+      responses:
+        "200":
+          description: Updated testimonial
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Testimonial"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +246,145 @@ components:
           type: string
       required:
         - status
+    PublicSite:
+      type: object
+      required: [businessName, founded, address, phone, hours, reviewUrl]
+      properties:
+        businessName: { type: string }
+        founded: { type: number }
+        address: { type: string }
+        phone: { type: string }
+        hours: { type: string }
+        reviewUrl: { type: string }
+        serviceAreas:
+          type: array
+          items: { type: string }
+        socialLinks:
+          type: array
+          items:
+            type: object
+            required: [label, url]
+            properties:
+              label: { type: string }
+              url: { type: string }
+    Service:
+      type: object
+      required: [id, slug, name, summary, description, icon]
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        name: { type: string }
+        summary: { type: string }
+        description: { type: string }
+        icon: { type: string }
+        imageUrl: { type: ["string", "null"] }
+    GalleryItem:
+      type: object
+      required: [id, title, category, type, imageUrl]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        category: { type: string }
+        type: { type: string, enum: [image, video, before_after] }
+        imageUrl: { type: string }
+        afterUrl: { type: ["string", "null"] }
+        alt: { type: string }
+    Faq:
+      type: object
+      required: [id, question, answer]
+      properties:
+        id: { type: string }
+        question: { type: string }
+        answer: { type: string }
+    Testimonial:
+      type: object
+      required: [id, name, location, rating, text, status]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        location: { type: string }
+        rating: { type: number, minimum: 1, maximum: 5 }
+        text: { type: string }
+        status: { type: string, enum: [pending, approved, rejected] }
+        createdAt: { type: string }
+    TestimonialInput:
+      type: object
+      required: [name, location, rating, text]
+      properties:
+        name: { type: string, minLength: 2 }
+        location: { type: string, minLength: 2 }
+        rating: { type: number, minimum: 1, maximum: 5 }
+        text: { type: string, minLength: 10 }
+    ContactMessageInput:
+      type: object
+      required: [name, email, message]
+      properties:
+        name: { type: string, minLength: 2 }
+        email: { type: string }
+        phone: { type: string }
+        message: { type: string, minLength: 10 }
+    QuoteRequestInput:
+      type: object
+      required: [name, email, service, propertyType, description]
+      properties:
+        name: { type: string, minLength: 2 }
+        email: { type: string }
+        phone: { type: string }
+        service: { type: string }
+        propertyType: { type: string }
+        preferredDate: { type: ["string", "null"] }
+        description: { type: string, minLength: 10 }
+        photoUrls:
+          type: array
+          items: { type: string }
+    SubmissionResult:
+      type: object
+      required: [id, message]
+      properties:
+        id: { type: string }
+        message: { type: string }
+    AdminDashboard:
+      type: object
+      required: [pendingTestimonials, openQuotes, unreadMessages, galleryItems]
+      properties:
+        pendingTestimonials: { type: number }
+        openQuotes: { type: number }
+        unreadMessages: { type: number }
+        galleryItems: { type: number }
+        recentActivity:
+          type: array
+          items:
+            type: object
+            required: [label, timestamp]
+            properties:
+              label: { type: string }
+              timestamp: { type: string }
+    QuoteRequest:
+      type: object
+      required: [id, name, email, service, propertyType, description, status]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        service: { type: string }
+        propertyType: { type: string }
+        preferredDate: { type: ["string", "null"] }
+        description: { type: string }
+        photoUrls:
+          type: array
+          items: { type: string }
+        status: { type: string, enum: [new, contacted, scheduled, completed, archived] }
+        notes: { type: string }
+        createdAt: { type: string }
+    AdminRecordUpdate:
+      type: object
+      properties:
+        status: { type: string }
+        notes: { type: string }
+    ModerationUpdate:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [pending, approved, rejected] }
 

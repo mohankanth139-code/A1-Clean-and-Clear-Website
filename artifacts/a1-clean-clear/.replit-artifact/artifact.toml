@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "A1 Clean & Clear"
+description = "A premium local cleaning services website for A1 Clean & Clear in Coralville, Iowa, with service discovery, quote and contact intake, testimonials, gallery, and an admin-ready content workflow."
+version = "1.0.0"
+id = "artifacts/a1-clean-clear"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19309
+
+[services.development]
+run = "pnpm --filter @workspace/a1-clean-clear run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/a1-clean-clear", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/a1-clean-clear/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19309"
+BASE_PATH = "/"
