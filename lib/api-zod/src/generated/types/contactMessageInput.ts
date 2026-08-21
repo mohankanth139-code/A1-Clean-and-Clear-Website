@@ -13,4 +13,5 @@ export interface ContactMessageInput {
   phone?: string;
   /** @minLength 10 */
   message: string;
+  photoUrls?: string[];
 }

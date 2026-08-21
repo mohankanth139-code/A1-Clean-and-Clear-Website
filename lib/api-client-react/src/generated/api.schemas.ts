@@ -97,6 +97,7 @@ export interface TestimonialInput {
   rating: number;
   /** @minLength 10 */
   text: string;
+  photoUrls?: string[];
 }
 
 export interface ContactMessageInput {
@@ -106,6 +107,7 @@ export interface ContactMessageInput {
   phone?: string;
   /** @minLength 10 */
   message: string;
+  photoUrls?: string[];
 }
 
 export interface QuoteRequestInput {

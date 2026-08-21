@@ -112,7 +112,8 @@ export const SubmitTestimonialBody = zod.object({
   "name": zod.string().min(submitTestimonialBodyNameMin),
   "location": zod.string().min(submitTestimonialBodyLocationMin),
   "rating": zod.number().min(1).max(submitTestimonialBodyRatingMax),
-  "text": zod.string().min(submitTestimonialBodyTextMin)
+  "text": zod.string().min(submitTestimonialBodyTextMin),
+  "photoUrls": zod.array(zod.string()).optional()
 })
 
 export const SubmitTestimonialResponse = zod.object({
@@ -134,7 +135,8 @@ export const CreateContactMessageBody = zod.object({
   "name": zod.string().min(createContactMessageBodyNameMin),
   "email": zod.string(),
   "phone": zod.string().optional(),
-  "message": zod.string().min(createContactMessageBodyMessageMin)
+  "message": zod.string().min(createContactMessageBodyMessageMin),
+  "photoUrls": zod.array(zod.string()).optional()
 })
 
 export const CreateContactMessageResponse = zod.object({

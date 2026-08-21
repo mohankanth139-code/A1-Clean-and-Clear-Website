@@ -18,4 +18,5 @@ export interface TestimonialInput {
   rating: number;
   /** @minLength 10 */
   text: string;
+  photoUrls?: string[];
 }

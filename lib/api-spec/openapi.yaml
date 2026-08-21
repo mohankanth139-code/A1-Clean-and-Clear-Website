@@ -315,6 +315,9 @@ components:
         location: { type: string, minLength: 2 }
         rating: { type: number, minimum: 1, maximum: 5 }
         text: { type: string, minLength: 10 }
+        photoUrls:
+          type: array
+          items: { type: string }
     ContactMessageInput:
       type: object
       required: [name, email, message]
@@ -323,6 +326,9 @@ components:
         email: { type: string }
         phone: { type: string }
         message: { type: string, minLength: 10 }
+        photoUrls:
+          type: array
+          items: { type: string }
     QuoteRequestInput:
       type: object
       required: [name, email, service, propertyType, description]
